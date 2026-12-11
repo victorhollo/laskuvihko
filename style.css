@@ -1,0 +1,297 @@
+/* Laskuvihko-sivu. Suunta ja kielletyt: DESIGN.md */
+:root {
+  --ink: #101826;
+  --ink-2: #172133;
+  --line: #2c3850;
+  --paper: #f6f4ee;
+  --paper-line: #e6e2d6;
+  --text: #e9edf3;
+  --dim: #8d98a9;
+  --marker: #ffd95a;
+  --pen: #2346a0;
+  --gutter: 48px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: "Schibsted Grotesk", Georgia, sans-serif; color: var(--text);
+  background: radial-gradient(1100px 700px at 72% 18%, #22304a 0%, transparent 62%) no-repeat, var(--ink);
+  min-height: 100vh; overflow-x: hidden; line-height: 1.5;
+}
+/* ruutupaperi tulee näkyviin kursorin ympärillä (kuin lamppu tumman vihkon päällä) */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image: linear-gradient(rgba(170,190,225,.3) 1px, transparent 1px), linear-gradient(90deg, rgba(170,190,225,.3) 1px, transparent 1px);
+  background-size: 32px 32px; background-position: 0 var(--gy, 0px);
+  -webkit-mask-image: radial-gradient(270px circle at var(--mx, -999px) var(--my, -999px), #000 0%, rgba(0,0,0,.35) 45%, transparent 100%);
+  mask-image: radial-gradient(270px circle at var(--mx, -999px) var(--my, -999px), #000 0%, rgba(0,0,0,.35) 45%, transparent 100%);
+  opacity: var(--glow, 0); transition: opacity .5s ease;
+}
+a { color: inherit; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 0 var(--gutter); }
+
+/* ---------- yläpalkki ---------- */
+nav { display: flex; justify-content: space-between; align-items: center; padding: 26px var(--gutter); max-width: 1320px; margin: 0 auto; font-size: 15px; }
+.brand { display: flex; gap: 10px; align-items: center; font-weight: 700; font-size: 18px; text-decoration: none; }
+.brand img { width: 30px; height: 30px; border-radius: 8px; }
+.links { display: flex; align-items: center; gap: 24px; }
+.links a { color: var(--dim); text-decoration: none; }
+.links a:hover { color: var(--text); }
+.lang { font: inherit; font-size: 14px; font-weight: 700; color: var(--text); background: none; border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; cursor: pointer; }
+.lang span { color: var(--dim); font-weight: 500; }
+.lang span.on { color: var(--text); font-weight: 700; }
+
+/* ---------- napit ---------- */
+.cta { display: flex; gap: 12px; flex-wrap: wrap; }
+.btn { font: inherit; font-weight: 700; font-size: 16px; text-decoration: none; padding: 14px 22px; border-radius: 12px; cursor: pointer; border: 0; display: inline-block; }
+.btn.main { background: var(--paper); color: var(--ink); }
+.btn.main:hover { background: #fff; }
+.btn.alt { color: var(--text); border: 1px solid #3a4760; background: none; }
+.btn.alt:hover { border-color: var(--dim); }
+.btn:focus-visible, .chip:focus-visible, .lang:focus-visible { outline: 3px solid var(--marker); outline-offset: 3px; }
+
+/* ---------- vihkon sivu (yhteinen kaikille demoille) ---------- */
+.page {
+  background: var(--paper); color: var(--ink); border-radius: 18px; padding: 30px 34px 26px;
+  background-image: linear-gradient(var(--paper-line) 1px, transparent 1px), linear-gradient(90deg, var(--paper-line) 1px, transparent 1px);
+  background-size: 24px 24px; background-position: -1px -1px;
+  box-shadow: 0 50px 90px -30px rgba(0,0,0,.65);
+}
+.row { display: flex; align-items: center; min-height: 62px; gap: 10px; }
+.row .k { width: 32px; flex: none; color: #9a9585; font-size: 14px; font-variant-numeric: tabular-nums; }
+math-field { font-size: 32px; background: transparent; border: 0; color: var(--ink); padding: 0; }
+math-field:focus-within { outline: 3px solid var(--marker); outline-offset: 4px; border-radius: 4px; }
+math-field[read-only] { outline: 0; pointer-events: none; user-select: none; --caret-color: transparent; --selection-background-color: transparent; }
+math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { display: none; }
+.ans { background: linear-gradient(transparent 55%, var(--marker) 55%, var(--marker) 92%, transparent 92%); padding: 0 6px; }
+.aside { margin-left: auto; font-size: 13px; color: #6e6a5f; background: #ece8dc; padding: 4px 9px; border-radius: 6px; white-space: nowrap; }
+.ctrl { display: flex; gap: 28px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #ddd8ca; flex-wrap: wrap; }
+.ctrl label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #6e6a5f; flex: 1; min-width: 140px; }
+.ctrl output { font-weight: 700; color: var(--ink); font-size: 15px; }
+input[type=range] { accent-color: var(--ink); width: 100%; }
+
+/* ---------- alku ---------- */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 48px; align-items: center; padding-top: 40px; padding-bottom: 110px; }
+h1 { font-size: clamp(44px, 6.2vw, 92px); line-height: .95; letter-spacing: -.04em; margin: 0 0 26px; font-weight: 800; }
+.lead { font-size: 20px; color: var(--dim); max-width: 32ch; margin: 0 0 34px; }
+.lead b { color: var(--text); font-weight: 500; }
+.small { font-size: 14px; color: var(--dim); margin-top: 16px; }
+.stage { perspective: 1400px; }
+.hero .page {
+  transform: rotateY(-14deg) rotateX(8deg) rotateZ(1deg); transition: transform .5s cubic-bezier(.2,.7,.2,1);
+  opacity: 0; animation: arrive .6s .05s cubic-bezier(.2,.7,.2,1) forwards;
+}
+@keyframes arrive { from { opacity: 0; transform: rotateY(-30deg) rotateX(18deg) translateY(40px); } to { opacity: 1; } }
+.task { font-size: 17px; margin: 0 0 4px; color: #3b4352; }
+.task b { color: var(--ink); }
+.task span { font-weight: 700; color: var(--ink); white-space: nowrap; }
+.road { --car-ink: var(--ink); --car-fill: #fffdf7; --car-glass: #d9e3ef; position: relative; height: 104px; overflow: hidden;
+  background: linear-gradient(90deg, var(--ink) 50%, transparent 50%) 0 100% / 36px 2px repeat-x; }
+.car { position: absolute; left: 30px; bottom: 2px; width: 200px; transform-origin: left bottom; }
+
+/* ---------- osiot ---------- */
+section.block { padding: 110px 0; }
+h2 { font-size: clamp(32px, 4vw, 56px); line-height: 1.02; letter-spacing: -.035em; margin: 0 0 18px; font-weight: 800; }
+.block p.say { font-size: 19px; color: var(--dim); max-width: 38ch; margin: 0 0 24px; }
+.block p.say b { color: var(--text); font-weight: 500; }
+
+/* välivaiheet: teksti vasemmalla, paperi oikealla */
+.split { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 64px; align-items: start; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+.chip { position: relative; font: inherit; font-size: 15px; color: var(--text); background: var(--ink-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; cursor: pointer; }
+.chip::after { content: ""; position: absolute; inset: 0; } /* koko nappi ottaa klikkauksen, myös kaavan kohdalta */
+.chip:hover { border-color: var(--dim); }
+.chip.on { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+.chip math-field { font-size: 17px; color: inherit; pointer-events: none; }
+/* piilossa olevat vaiheet pitävät paikkansa, joten sivu ei hypi */
+.steps .row > * { opacity: 0; transition: opacity .35s ease; }
+.steps .row.on > * { opacity: 1; }
+.steps .why { margin-left: auto; font-size: 14px; color: #6e6a5f; text-align: right; }
+.steps .row math-field { font-size: 26px; }
+.steps-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; gap: 12px; }
+.steps-foot .btn { padding: 11px 18px; font-size: 15px; }
+.steps-foot .btn.main { background: var(--ink); color: var(--paper); }
+.steps-foot .btn.alt { color: var(--ink); border-color: #cfc9b8; }
+.count { font-size: 14px; color: #6e6a5f; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* kuvaaja: leveä tumma kaista */
+.graph-wrap { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 0; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; margin-top: 36px; }
+.graph-wrap canvas { width: 100%; height: 420px; display: block; background: var(--ink-2); }
+.graph-side { padding: 28px; display: flex; flex-direction: column; gap: 18px; background: var(--ink); border-left: 1px solid var(--line); }
+.graph-side math-field { color: var(--text); font-size: 28px; }
+.graph-side label { display: grid; grid-template-columns: 22px 1fr 48px; gap: 12px; align-items: center; font-size: 16px; color: var(--dim); }
+.graph-side label i { font-family: "Times New Roman", serif; font-size: 20px; color: var(--text); }
+.graph-side output { text-align: right; font-variant-numeric: tabular-nums; color: var(--text); }
+.graph-side input[type=range] { accent-color: var(--marker); }
+.zeros { border-top: 1px solid var(--line); padding-top: 16px; font-size: 15px; color: var(--dim); }
+.zeros math-field { font-size: 22px; }
+
+/* yksiköt: kapea paperilappu keskellä */
+.units { max-width: 760px; margin: 36px auto 0; }
+.units .page { padding: 26px 30px; }
+.units .input math-field { width: 100%; font-size: 30px; border-bottom: 2px solid var(--ink); padding: 6px 2px; --caret-color: var(--pen); }
+.unit-keys { display: flex; gap: 6px; flex-wrap: wrap; margin: 14px 0 6px; }
+.unit-keys button { font: inherit; font-size: 15px; font-weight: 700; color: var(--ink); background: #ece8dc; border: 1px solid #ddd6c4; border-radius: 8px; padding: 6px 11px; cursor: pointer; }
+.unit-keys button:hover { background: #e3dece; }
+.units .result { min-height: 64px; display: flex; align-items: center; }
+.units .result math-field { font-size: 32px; }
+.units .err { color: #a2453a; font-size: 15px; }
+.center { text-align: center; }
+.center p.say { margin-left: auto; margin-right: auto; }
+.center .chips { justify-content: center; }
+
+/* koko vihko: teksti vasemmalla, ominaisuudet oikealla */
+.whole { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 64px; align-items: start; }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; background: var(--ink-2); border-radius: 18px; padding: 6px 26px; }
+.facts div { padding: 18px 18px 18px 0; border-bottom: 1px solid var(--line); }
+.facts div:nth-last-child(-n+2) { border-bottom: 0; }
+.facts div:nth-child(odd) { border-right: 1px solid var(--line); }
+.facts div:nth-child(even) { padding-left: 18px; }
+.facts b { display: block; font-size: 17px; margin-bottom: 2px; }
+.facts span { color: var(--dim); font-size: 15px; }
+
+/* lataus */
+.get { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; margin-top: 36px; }
+.get > div { border-radius: 18px; padding: 34px; }
+.get .mac { background: var(--paper); color: var(--ink); }
+.get .mac .btn.main { background: var(--ink); color: var(--paper); }
+.get .web { background: var(--ink-2); }
+.get h3 { font-size: 28px; letter-spacing: -.02em; margin: 0 0 8px; }
+.get p { margin: 0 0 22px; color: inherit; opacity: .75; max-width: 40ch; }
+
+footer { border-top: 1px solid var(--ink-2); padding: 34px 0 50px; color: var(--dim); font-size: 14px; }
+footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+footer a { color: var(--dim); }
+
+/* ---------- puhelin ---------- */
+@media (max-width: 900px) {
+  :root { --gutter: 16px; }
+  nav { padding: 18px var(--gutter); }
+  .links a { display: none; }
+  .hero, .split, .whole, .get, .graph-wrap { grid-template-columns: minmax(0, 1fr); }
+  .hero { padding-bottom: 70px; gap: 36px; }
+  .hero .page { transform: none !important; }
+  .page { padding: 20px 16px; }
+  math-field { font-size: 25px; }
+  .aside { display: none; }
+  .units .page { padding: 20px 16px; }
+  .units .input math-field { font-size: 21px; }
+  .units .result math-field { font-size: 26px; }
+  .chip { font-size: 14px; padding: 7px 10px; }
+  .chip math-field { font-size: 15px; }
+  section.block { padding: 72px 0; }
+  .split, .whole { gap: 36px; }
+  .graph-wrap canvas { height: 300px; }
+  .graph-side { border-left: 0; border-top: 1px solid var(--line); }
+  .facts { grid-template-columns: minmax(0, 1fr); }
+  .facts div:nth-child(odd) { border-right: 0; }
+  .facts div:nth-child(even) { padding-left: 0; }
+  .facts div:nth-last-child(2) { border-bottom: 1px solid var(--line); }
+  .steps .row { flex-wrap: wrap; padding: 8px 0; }
+  .steps-foot { flex-wrap: wrap; }
+  .steps-foot .cta { width: 100%; flex-wrap: nowrap; }
+  .steps-foot .btn { flex: 1; text-align: center; white-space: nowrap; padding: 11px 8px; }
+  .hero .cta { flex-direction: column; }
+  .hero .cta .btn { text-align: center; }
+  .steps .why { margin-left: 42px; width: 100%; text-align: left; font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .hero .page { animation: none; opacity: 1; }
+  .steps .row > * { transition: none; }
+}
+
+/* ================= liike ja valo (fx.js) ================= */
+/* taustavalo: kolme hidasta valoläikkää, kuin lamppu vihkon yllä */
+.aurora { position: fixed; inset: 0; z-index: -2; pointer-events: none; overflow: hidden; }
+.aurora i { position: absolute; width: 1100px; height: 1100px; border-radius: 50%; will-change: transform; }
+.aurora i:nth-child(1) { left: 48%; top: -420px; background: radial-gradient(closest-side, rgba(64,108,230,.34), transparent); animation: drift1 46s ease-in-out infinite alternate; }
+.aurora i:nth-child(2) { left: -380px; top: 34%; background: radial-gradient(closest-side, rgba(104,92,224,.14), transparent); animation: drift2 58s ease-in-out infinite alternate; }
+.aurora i:nth-child(3) { right: -420px; bottom: -380px; background: radial-gradient(closest-side, rgba(255,217,90,.09), transparent); animation: drift1 64s ease-in-out infinite alternate-reverse; }
+@keyframes drift1 { to { transform: translate(-160px, 120px); } }
+@keyframes drift2 { to { transform: translate(200px, -140px); } }
+body { background: var(--ink); }
+
+/* yläpalkki pysyy mukana ja saa lasin */
+nav { position: sticky; top: 0; z-index: 30; padding-top: 16px; padding-bottom: 16px; }
+nav::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%); z-index: -1;
+  background: rgba(16,24,38,.82); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255,255,255,.07); opacity: 0; transition: opacity .3s ease; }
+.scrolled nav::before { opacity: 1; }
+@media (prefers-reduced-transparency: reduce) { nav::before { background: var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+section[id] { scroll-margin-top: 70px; }
+
+/* napit: pieni nosto ja painallus */
+.btn, .chip, .unit-keys button, .lang { transition: transform .18s cubic-bezier(.2,.7,.2,1), background-color .18s ease, border-color .18s ease, box-shadow .18s ease; }
+@media (hover: hover) {
+  .btn:hover { transform: translateY(-2px); }
+  .btn.main:hover { box-shadow: 0 14px 30px -12px rgba(246,244,238,.4); }
+  .steps-foot .btn.main:hover, .get .mac .btn.main:hover { box-shadow: 0 14px 26px -14px rgba(16,24,38,.7); background: #1b2740; }
+}
+.btn:active, .chip:active, .unit-keys button:active { transform: scale(.97); }
+
+/* otsikon korostuskynä */
+.hl { background: linear-gradient(var(--marker), var(--marker)) 0 92% / 100% .11em no-repeat; padding-bottom: .04em; }
+
+/* oikea kuva sovelluksesta */
+.show { padding-top: 40px; }
+.shot { position: relative; margin-top: 44px; border-radius: 20px; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 70px 140px -50px rgba(0,0,0,.8), 0 0 0 8px rgba(255,255,255,.03); transform-origin: 50% 100%; }
+.shot::before { content: ""; position: absolute; inset: -12% -8% -6%; z-index: -1; background: radial-gradient(closest-side, rgba(70,118,240,.36), transparent); pointer-events: none; }
+.shot img { display: block; width: 100%; height: auto; border-radius: 19px; }
+
+/* piirtotyökalu: teksti vasemmalla, oikea kuva sovelluksesta oikealla */
+.drawsec { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 64px; align-items: center; }
+.drawpic { position: relative; width: 100%; max-width: 520px; justify-self: end; border-radius: 18px; overflow: hidden; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 50px 100px -40px rgba(0,0,0,.8); background: #fff; }
+.drawpic img { display: block; width: 100%; height: auto; }
+.ticks { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 12px; }
+.ticks li { position: relative; padding-left: 26px; color: var(--text); font-size: 17px; line-height: 1.45; }
+.ticks li::before { content: ""; position: absolute; left: 0; top: .5em; width: 12px; height: 4px; border-radius: 2px; background: var(--marker); }
+
+/* aiheet: kolme tekstipalstaa viivan alla */
+.topics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 40px; }
+.topics > div { padding-top: 4px; }
+.topics h3 { font-size: 20px; letter-spacing: -.01em; margin: 0 0 10px; }
+.topics p { margin: 0; color: var(--dim); font-size: 16px; line-height: 1.6; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* alku: lasku kirjoittuu rivi kerrallaan, korostus vedetään lopuksi */
+  .hero .row > math-field, .hero .row > .aside, .hero .row > .ans { clip-path: inset(-20% 100% -20% 0); animation: write .45s cubic-bezier(.3,.6,.2,1) forwards; }
+  .hero .row:nth-of-type(2) > * { animation-delay: .3s; } .hero .row:nth-of-type(3) > * { animation-delay: .55s; }
+  .hero .row:nth-of-type(4) > * { animation-delay: .8s; } .hero .row:nth-of-type(5) > * { animation-delay: 1.1s; }
+  .hero .row > .ans { background-size: 0% 100%; background-repeat: no-repeat; animation: write .45s 1.1s cubic-bezier(.3,.6,.2,1) forwards, mark .4s 1.5s cubic-bezier(.3,.6,.2,1) forwards; }
+  .hero .row > .ans math-field { clip-path: none; animation: none; }
+  .hero .ctrl { opacity: 0; animation: fadein .4s 1.5s ease forwards; }
+  .hero h1, .hero .lead, .hero .cta, .hero .small { opacity: 0; transform: translateY(14px); animation: risein .55s cubic-bezier(.16,1,.3,1) forwards; }
+  .hero .lead { animation-delay: .06s; } .hero .cta { animation-delay: .12s; } .hero .small { animation-delay: .18s; }
+  .hl { background-size: 0% .11em; animation: underline .45s .45s cubic-bezier(.3,.6,.2,1) forwards; }
+  @keyframes write { to { clip-path: inset(-20% -2% -20% 0); } }
+  @keyframes mark { to { background-size: 100% 100%; } }
+  @keyframes underline { to { background-size: 100% .11em; } }
+  @keyframes fadein { to { opacity: 1; } }
+  @keyframes risein { to { opacity: 1; transform: none; } }
+
+  /* osiot: otsikko nousee esiin, paperi asettuu pöydälle */
+  .fx .fx-in { display: block; clip-path: inset(0 0 100% 0); transform: translateY(.4em); transition: clip-path .55s cubic-bezier(.16,1,.3,1), transform .55s cubic-bezier(.16,1,.3,1); }
+  .fx .fx-h.in .fx-in { clip-path: inset(-10% -2% -20% -2%); transform: none; }
+  .fx .fx-fade { opacity: 0; transition: opacity .45s .05s ease; }
+  .fx .fx-fade.in { opacity: 1; }
+  .fx .fx-paper { opacity: 0; transform: translateY(22px); transition: opacity .4s ease, transform .55s cubic-bezier(.16,1,.3,1); transition-delay: calc(var(--i, 0) * 50ms); }
+  .fx .fx-paper.in { opacity: 1; transform: none; }
+
+  /* sovelluskuva nousee pystyyn vierityksen mukana */
+  @supports (animation-timeline: view()) {
+    .shot { animation: standup linear both; animation-timeline: view(); animation-range: entry 0% cover 42%; }
+    @keyframes standup { from { transform: perspective(1800px) rotateX(16deg) scale(.9); opacity: .35; } to { transform: perspective(1800px) rotateX(0) scale(1); opacity: 1; } }
+  }
+}
+@media (prefers-reduced-motion: reduce) { .aurora i { animation: none; } }
+@media (max-width: 900px) {
+  .aurora i { width: 700px; height: 700px; }
+  .topics { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .drawsec { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .drawpic { border-radius: 14px; max-width: none; }
+  .shot { overflow: hidden; border-radius: 14px; }
+  .shot img { width: 210%; max-width: none; border-radius: 0; }
+  .show { padding-top: 10px; }
+}
